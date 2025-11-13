@@ -1,0 +1,91 @@
+ #include <stdio.h>
+
+void fractionalKnapsack(int num, float weight[], float profit[], float capacity) {
+    float ratio[50], Totalvalue = 0.0f;
+    int i, j;
+    float temp;
+
+    for(i = 0; i < num; i++)
+        ratio[i] = profit[i] / weight[i];
+
+    // Sorting by ratio
+    for(i = 0; i < num; i++) {
+        for(j = i + 1; j < num; j++) {
+            if(ratio[i] < ratio[j]) {
+                temp = ratio[i]; ratio[i] = ratio[j]; ratio[j] = temp;
+                temp = weight[i]; weight[i] = weight[j]; weight[j] = temp;
+                temp = profit[i]; profit[i] = profit[j]; profit[j] = temp;
+            }
+        }
+    }
+
+    for(i = 0; i < num; i++) {
+        if(weight[i] <= capacity) {
+            Totalvalue += profit[i];
+            capacity -= weight[i];
+        } else {
+            Totalvalue += ratio[i] * capacity;
+            break;
+        }
+    }
+
+    printf("\n[Fractional Knapsack] Maximum Profit: %.2f\n", Totalvalue);
+}
+
+void discreteKnapsackGreedy(int num, float weight[], float profit[], float capacity) {
+    float ratio[50];
+    int i, j;
+    float temp;
+    float Totalvalue = 0.0f;
+
+    for(i = 0; i < num; i++)
+        ratio[i] = profit[i] / weight[i];
+
+    // Sorting by ratio
+    for(i = 0; i < num; i++) {
+        for(j = i + 1; j < num; j++) {
+            if(ratio[i] < ratio[j]) {
+                temp = ratio[i]; ratio[i] = ratio[j]; ratio[j] = temp;
+                temp = weight[i]; weight[i] = weight[j]; weight[j] = temp;
+                temp = profit[i]; profit[i] = profit[j]; profit[j] = temp;
+            }
+        }
+    }
+
+    for(i = 0; i < num; i++) {
+        if(weight[i] <= capacity) {
+            Totalvalue += profit[i];
+            capacity -= weight[i];
+        }
+    }
+
+    printf("[Discrete Knapsack (Greedy)] Approximate Profit: %.2f\n", Totalvalue);
+}
+
+int main() {
+    float weight[50], profit[50], capacity;
+    int num, i;
+
+    printf("Enter number of items: ");
+    scanf("%d", &num);
+
+    for(i = 0; i < num; i++) {
+        printf("Enter weight and profit for item[%d]: ", i);
+        scanf("%f %f", &weight[i], &profit[i]);
+    }
+
+    printf("Enter capacity of knapsack: ");
+    scanf("%f", &capacity);
+
+    // Make copies for both methods
+    float w_copy[50], p_copy[50];
+    for(i = 0; i < num; i++) {
+        w_copy[i] = weight[i];
+        p_copy[i] = profit[i];
+    }
+
+    fractionalKnapsack(num, weight, profit, capacity);
+    discreteKnapsackGreedy(num, w_copy, p_copy, capacity);
+
+    return 0;
+}
